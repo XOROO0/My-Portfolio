@@ -26,8 +26,8 @@ function updateNav() {
   const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
   // Both final sections can fit on screen together on wide displays.
   const aboutVisible = document.querySelector('#about').getBoundingClientRect().top >= 0;
-  const aboutSelected = aboutVisible && ['#about', '#resume'].includes(location.hash);
-  const index = atBottom ? (aboutSelected ? 2 : 3) :
+  const aboutSelected = aboutVisible && ['#about', '#resume', '#inspirations'].includes(location.hash);
+  const index = atBottom ? sections.length - (aboutSelected ? 2 : 1) :
     sections.findLastIndex(section => section.getBoundingClientRect().top <= window.innerHeight * .35);
   navLinks.forEach((link, i) => {
     if (i === Math.max(0, index)) link.setAttribute('aria-current', 'location');
@@ -49,3 +49,24 @@ function selectEngine(selected) {
 }
 filters.forEach(button => button.addEventListener('click', () => selectEngine(button)));
 selectEngine(filters[0]);
+
+document.querySelector('#privacy').addEventListener('click', () => document.querySelector('dialog').showModal());
+document.querySelector('dialog button').addEventListener('click', () => document.querySelector('dialog').close());
+const copyResult = document.querySelector('#copy-result');
+let clearResult;
+document.querySelector('#copy-address').addEventListener('click', async () => {
+  const address = document.querySelector('.email');
+  try {
+    await navigator.clipboard.writeText(address.textContent.trim());
+    copyResult.textContent = 'Email address copied.';
+  } catch {
+    const range = document.createRange();
+    range.selectNodeContents(address.firstChild);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    copyResult.textContent = 'Address selected. Use your device’s Copy command.';
+  }
+  clearTimeout(clearResult);
+  clearResult = setTimeout(() => { copyResult.textContent = ''; }, 4000);
+});
